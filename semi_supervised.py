@@ -5,8 +5,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 # Importing the libraries
 
-df_labeled = pd.read_csv('small_labeled_flowers.csv')
-df_unlabeled = pd.read_csv('larger_unlabeled_flowers.csv')
+df_labeled = pd.read_csv('/data/small_labeled_flowers.csv')
+df_unlabeled = pd.read_csv('/data/larger_unlabeled_flowers.csv')
 # Importing the data
 
 print(f"Loaded labeled data shape: {df_labeled.shape}")
