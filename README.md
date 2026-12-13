@@ -60,27 +60,27 @@ For an unlabeled sample \(x_i\), the model predicts the probability of belonging
 
 The pseudo-label is assigned using:
 
-\[
+$[
 \hat{y}_i = \arg\max_k P(y=k\mid x_i)
-\]
+]$
 
 The confidence of the prediction is:
 
-\[
+$[
 C_i = \max_k P(y=k\mid x_i)
-\]
+]$
 
 A sample is selected only when:
 
-\[
+$[
 C_i \geq \tau
-\]
+]$
 
 Where:
 
-- \(C_i\) = Maximum predicted probability.
-- \(\tau\) = Confidence threshold.
-- \(k\) = Possible class.
+- $(C_i)$ = Maximum predicted probability.
+- $(\tau)$ = Confidence threshold.
+- $(k)$ = Possible class.
 
 In this implementation, the threshold is set to **0.85 (85%)**.
 
