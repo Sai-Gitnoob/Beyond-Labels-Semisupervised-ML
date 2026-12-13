@@ -1,2 +1,277 @@
-# Beyond-Labels-Semisupervised-ML
-An implementation of Semi-Supervised Learning using Random Forest and Pseudo-Labeling (Self-Training). Explores how high-confidence predictions on unlabeled data can expand the training dataset and potentially improve classification performance while reducing dependence on manually labeled data.
+# Beyond Labeles — Learning Beyond Labeled Data
+
+### Semi-Supervised Learning using Random Forest and Pseudo-Labeling
+
+## Overview
+
+Machine learning models traditionally rely on labeled datasets for training. However, obtaining labeled data can be expensive, time-consuming, and sometimes requires domain experts.
+
+**LabelLess** explores an alternative approach: Semi-Supervised Learning.
+
+This project implements a pseudo-labeling (self-training) technique using a Random Forest Classifier. It starts with a small labeled dataset, predicts labels for a larger unlabeled dataset, selects predictions with high confidence, and uses them to expand the original training dataset.
+
+The objective is to investigate whether leveraging unlabeled data can improve classification performance while reducing dependence on manually labeled samples.
+
+## The Problem: Why Not Just Use Supervised Learning?
+
+Supervised learning requires training examples with corresponding ground-truth labels.
+
+For example, a flower classification model requires both flower measurements and their corresponding species.
+
+However, creating labeled datasets introduces several challenges:
+
+1. **High labeling costs:** Manually labeling thousands of samples requires time, effort, and sometimes paid human annotators.
+2. **Expert dependency:** Certain datasets, such as medical images or scientific observations, require domain experts for accurate labeling.
+3. **Time consumption:** Large datasets can take considerable time to annotate.
+4. **Human errors and inconsistencies:** Different annotators may interpret or classify the same sample differently.
+5. **Scalability:** Collecting raw data is often easier than obtaining accurate labels for every sample.
+
+This creates an opportunity to use unlabeled data instead of discarding it.
+
+## What is Semi-Supervised Learning?
+
+Semi-Supervised Learning is a machine learning approach that combines:
+
+- A small labeled dataset.
+- A larger unlabeled dataset.
+
+Unlike traditional supervised learning, it attempts to extract useful information from both datasets.
+
+In this project, we use **Pseudo-Labeling (Self-Training)**.
+
+## Understanding Pseudo-Labeling
+
+Pseudo-labeling uses an initially trained model to generate labels for unlabeled samples.
+
+The process works as follows:
+
+1. Train an initial Random Forest Classifier using labeled data.
+2. Predict class probabilities for the unlabeled samples.
+3. Identify the most probable class for each sample.
+4. Calculate the maximum prediction probability.
+5. Select samples whose confidence exceeds a predefined threshold.
+6. Assign the predicted classes as pseudo-labels.
+7. Combine the original labeled dataset with the newly pseudo-labeled samples.
+8. Train a final Random Forest Classifier using the expanded dataset.
+
+### Mathematical Approach
+
+For an unlabeled sample \(x_i\), the model predicts the probability of belonging to each class.
+
+The pseudo-label is assigned using:
+
+\[
+\hat{y}_i = \arg\max_k P(y=k\mid x_i)
+\]
+
+The confidence of the prediction is:
+
+\[
+C_i = \max_k P(y=k\mid x_i)
+\]
+
+A sample is selected only when:
+
+\[
+C_i \geq \tau
+\]
+
+Where:
+
+- \(C_i\) = Maximum predicted probability.
+- \(\tau\) = Confidence threshold.
+- \(k\) = Possible class.
+
+In this implementation, the threshold is set to **0.85 (85%)**.
+
+Only samples with a maximum predicted probability of at least 85% are selected for pseudo-labeling.
+
+## Project Workflow
+
+```text
+          Labeled Dataset
+                 |
+                 v
+        Train Initial Random Forest
+                 |
+                 v
+          Unlabeled Dataset
+                 |
+                 v
+       Predict Class Probabilities
+                 |
+                 v
+       Calculate Maximum Confidence
+                 |
+                 v
+        Apply 85% Threshold
+                 |
+          +------+------+
+          |             |
+          v             v
+     High Confidence  Low Confidence
+          |             |
+          v             v
+     Generate Labels   Discard
+          |
+          v
+   Combine with Original
+      Training Dataset
+          |
+          v
+    Train Final Random Forest
+          |
+          v
+    Evaluate Both Models
+```
+
+## Dataset Information
+
+This project uses two CSV files containing flower classification data.
+
+### 1. small_labeled_flowers.csv
+
+Contains a relatively small labeled dataset.
+
+- Includes flower measurements as input features.
+- Contains a `species` column representing the actual class.
+- Used to train and evaluate the initial model.
+
+### 2. larger_unlabeled_flowers.csv
+
+Contains a larger dataset without class labels.
+
+- Contains the same input feature columns as the labeled dataset.
+- Does not contain the `species` column.
+- Used to generate pseudo-labels through the initial model.
+
+**Important:** The actual dataset files must be placed inside the `data/` directory. The dataset files are not automatically generated by this project.
+
+## Technologies Used
+
+- Python
+- Pandas — Data manipulation and preprocessing.
+- NumPy — Numerical operations and probability calculations.
+- Scikit-learn — Random Forest, train-test splitting, and model evaluation.
+- Matplotlib — Performance visualization.
+
+## Installation and Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/labelless-semi-supervised-learning.git
+
+cd labelless-semi-supervised-learning
+```
+
+### 2. Create a virtual environment (Recommended)
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Linux / macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Add the datasets
+
+Place both CSV files inside the `data/` directory:
+
+```text
+data/
+├── small_labeled_flowers.csv
+└── larger_unlabeled_flowers.csv
+```
+
+### 5. Configure dataset paths
+
+In `semi_supervised.py`, update the CSV loading statements to:
+
+```python
+df_labeled = pd.read_csv('data/small_labeled_flowers.csv')
+df_unlabeled = pd.read_csv('data/larger_unlabeled_flowers.csv')
+```
+
+### 6. Run the project
+
+```bash
+python semi_supervised.py
+```
+
+## Outputs
+
+The implementation generates:
+
+**1. pseudo_labels.csv**
+
+Contains the selected unlabeled samples along with their predicted `species` labels.
+
+**2. accuracy_comparison.png**
+
+A bar chart comparing the accuracy of:
+
+- Initial Random Forest trained on the original labeled training data.
+- Final Random Forest trained on the expanded dataset.
+
+The script also prints the initial accuracy, final accuracy, number of selected pseudo-labeled samples, and performance difference.
+
+## Evaluation Strategy
+
+The initial and final models are evaluated using the same held-out test dataset.
+
+This allows us to compare their performance under the same evaluation conditions.
+
+The test dataset is not used to generate pseudo-labels or train either model.
+
+## Limitations and Considerations
+
+Pseudo-labeling does not guarantee better performance.
+
+Some important limitations include:
+
+1. **Confirmation bias:** Incorrect predictions can become pseudo-labels and reinforce the model's existing mistakes.
+2. **Confidence is not correctness:** A model can be highly confident and still be wrong.
+3. **Threshold selection:** A very high threshold may reject too many samples, while a low threshold may introduce noisy labels.
+4. **Class imbalance:** Pseudo-labeling may favor classes that the initial model predicts more frequently.
+5. **Model dependency:** The quality of pseudo-labels depends heavily on the initial model's performance.
+
+Random Forest probability estimates are not necessarily well calibrated, so the 85% threshold should not be interpreted as a guarantee of 85% correctness.
+
+## Future Improvements
+
+- Experiment with different confidence thresholds.
+- Compare Random Forest with other classifiers.
+- Implement iterative self-training.
+- Analyze class-wise pseudo-label distribution.
+- Compare performance using precision, recall, F1-score, and confusion matrices.
+- Experiment with probability calibration.
+
+## Conclusion
+
+LabelLess demonstrates how unlabeled data can be incorporated into a machine learning workflow using pseudo-labeling.
+
+Instead of relying entirely on manually labeled samples, the model uses its own high-confidence predictions to expand its training dataset.
+
+The project provides a practical introduction to Semi-Supervised Learning and the challenges involved in learning from partially labeled data.
+
+---
+
+**Built with Python, Scikit-learn, and curiosity about Machine Learning.**
